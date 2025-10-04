@@ -1,0 +1,218 @@
+/* ------------------------------------------------ */
+/* --- ESTILOS GENERALES Y NEO-BRUTALISMO SUAVE --- */
+/* ------------------------------------------------ */
+
+:root {
+    --color-primary: #3b82f6; /* Azul base */
+    --color-accent: #facc15; /* Amarillo/oro para acentos */
+    --color-bg-dark: #667eea; /* Color inicio degradado (azul-púrpura) */
+    --color-bg-light: #764ba2; /* Color final degradado (púrpura) */
+    
+    /* Variables para el PDF */
+    --color-primario: #1e3a8a; /* Azul oscuro */
+    --color-secundario: #f3f4f6; /* Gris claro para fondo de filas */
+    --color-borde: #d1d5db; /* Gris medio para bordes */
+    --color-accent-pdf: #3b82f6; /* Azul base para totales */
+}
+
+body {
+    box-sizing: border-box;
+    /* Aplicamos la fuente Inter */
+    font-family: 'Inter', sans-serif; 
+}
+
+.gradient-bg {
+    /* Degradado de fondo que da profundidad */
+    background: linear-gradient(135deg, var(--color-bg-dark) 0%, var(--color-bg-light) 100%);
+}
+
+.glassmorphism {
+    /* Estilo vidrio con más carácter */
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(15px); /* Un poco más de blur */
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.card {
+    /* Estilo para las tarjetas del dashboard */
+    border-radius: 12px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 10px 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+
+/* ------------------------------------------------ */
+/* --- ESTILOS ESPECÍFICOS PARA EL CONTENEDOR PDF --- */
+/* ------------------------------------------------ */
+
+/* El contenedor principal de la previsualización del PDF */
+#pdf-proforma-container-preview {
+    min-height: 800px; /* Asegura un tamaño mínimo de previsualización */
+}
+
+/* El elemento real que html2pdf va a renderizar (simulando un A4) */
+.pdf-container {
+    width: 210mm; 
+    min-height: 297mm; 
+    margin: 0 auto;
+    /* AJUSTE CLAVE: Reducir padding para dar espacio al contenido de la tabla */
+    padding: 10mm; /* Reducido de 15mm a 10mm */
+    background: white;
+    color: #333;
+    font-family: 'Inter', sans-serif;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.pdf-header {
+    /* Estilos de encabezado */
+    border-bottom: 2px solid var(--color-primario);
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+
+.pdf-info-cliente p {
+    margin: 4px 0;
+    font-size: 10pt;
+}
+
+.pdf-info-cliente strong {
+    color: var(--color-primario);
+    min-width: 120px;
+    display: inline-block;
+}
+
+.pdf-footer {
+    /* Estilo de pie de página */
+    margin-top: 40px;
+    border-top: 1px solid var(--color-borde);
+    padding-top: 5px;
+    text-align: center;
+    font-size: 8pt;
+    color: #666;
+}
+
+/* ------------------------------------------------ */
+/* --- ESTILOS DE TABLA PARA PDF (CRUCIALES) --- */
+/* ------------------------------------------------ */
+
+.pdf-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    table-layout: fixed; 
+}
+
+.pdf-table th {
+    background-color: var(--color-primario);
+    color: white;
+    /* AJUSTE: Reducir padding de celdas para ahorrar espacio */
+    padding: 5px 4px; /* Reducido para encajar mejor el contenido */
+    text-align: left;
+    font-size: 8pt; 
+    text-transform: uppercase;
+    font-weight: bold;
+    border: 1px solid var(--color-borde);
+}
+
+.pdf-table tbody td {
+    /* AJUSTE: Reducir padding de celdas para ahorrar espacio */
+    padding: 4px; /* Reducido para encajar mejor el contenido */
+    border: 1px solid var(--color-borde);
+    vertical-align: top;
+    font-size: 8pt; 
+    line-height: 1.1; 
+}
+
+.pdf-table tbody tr:nth-child(even) {
+    background-color: var(--color-secundario);
+}
+
+/* CLASE CLAVE PARA ALINEAR NÚMEROS A LA DERECHA */
+.text-right {
+    text-align: right !important;
+}
+
+.pdf-totales-fila td {
+    /* Fila de totales resaltada */
+    background-color: var(--color-accent-pdf) !important; 
+    color: white;
+    font-weight: bold;
+    font-size: 9pt; /* Ajustado el tamaño de la fuente para el total */
+    border: 1px solid var(--color-accent-pdf);
+    border-top: 2px solid var(--color-primario);
+}
+
+/* CLASE CRUCIAL PARA EVITAR QUE LAS FILAS DE TABLAS SE CORTEN ENTRE PÁGINAS */
+.pdf-table tr {
+    page-break-inside: avoid !important;
+}
+
+/* ------------------------------------------------ */
+/* --- ESTILOS ESPECÍFICOS PARA EL REPORTE DE VENTAS --- */
+/* ------------------------------------------------ */
+
+.pdf-detalle-header {
+    background-color: #e0e7ff !important; /* Azul claro para encabezado de detalle */
+    color: #1e3a8a !important; 
+    font-size: 7.5pt !important;
+    font-weight: bold;
+    padding: 3px 4px !important;
+}
+
+.pdf-detalle-item {
+    background-color: #ffffff !important;
+    padding: 3px 4px !important;
+    border: 1px solid #e5e7eb !important; /* Borde más suave */
+    font-size: 7.5pt !important;
+    line-height: 1.1; 
+}
+
+.pdf-subtotales-fila td {
+    background-color: #f0f0f0 !important;
+    color: #333 !important;
+    font-weight: bold;
+    font-size: 8pt !important;
+    border: 1px solid #d1d5db !important;
+}
+
+/* Las celdas rowspan para Fecha/Cliente/Notas tienen un borde inferior que debemos eliminar */
+.pdf-table td[rowspan] {
+    border-bottom: none !important; 
+}
+
+/* ------------------------------------------------ */
+/* --- ESTILOS PARA LA LISTA DE PRECIOS --- */
+/* ------------------------------------------------ */
+
+.producto-card {
+    transition: all 0.3s ease;
+}
+
+.producto-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.categoria-badge {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    font-weight: 600;
+}
+
+/* Colores para las categorías */
+.border-camaras-inalambricas { border-left-color: #8b5cf6; }
+.border-camaras-analogicas { border-left-color: #3b82f6; }
+.border-alarma-incendio { border-left-color: #ef4444; }
+.border-alarma-intrusion { border-left-color: #f97316; }
+.border-cercos-electricos { border-left-color: #eab308; }
+.border-intercomunicadores { border-left-color: #22c55e; }
+.border-redes-comunicacion { border-left-color: #6366f1; }
+.border-cables { border-left-color: #6b7280; }
+.border-almacenamiento { border-left-color: #ec4899; }
+.border-accesorios { border-left-color: #14b8a6; }

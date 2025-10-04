@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EsMas Inversiones - Gestión de Ventas</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <link rel="stylesheet" href="styles.css"> 
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body class="gradient-bg min-h-screen font-inter">
+    
+    <div id="notificacion" class="hidden fixed top-4 right-4 z-50 transition-all duration-300">
+        <p id="notificacion-texto" class="text-white"></p>
+    </div>
+
+    <div class="container mx-auto px-4 py-8">
+        <div class="text-center mb-10">
+            <h1 class="text-5xl font-extrabold text-white mb-2 tracking-wide">
+                <i class="fa-solid fa-chart-line mr-3 text-yellow-400"></i>
+                EsMas Inversiones - Gestión
+            </h1>
+            <p class="text-lg text-yellow-200">Control de Ventas y Préstamos de Equipos</p>
+        </div>
+
+        <div class="flex flex-col lg:flex-row gap-8">
+            <nav class="lg:w-1/5 bg-white/10 glassmorphism p-4 rounded-xl h-fit shadow-2xl">
+                <h2 class="text-xl font-bold text-white mb-4 border-b border-white/20 pb-2">Menú Principal</h2>
+                <ul>
+                    <li class="mb-2">
+                        <a onclick="showTab('dashboard')" class="nav-item flex items-center p-3 rounded-lg text-white font-semibold cursor-pointer transition-colors bg-yellow-400 text-gray-800">
+                            <i class="fa-solid fa-tachometer-alt mr-3"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a onclick="showTab('registro-ventas')" class="nav-item flex items-center p-3 rounded-lg text-white font-semibold cursor-pointer transition-colors hover:bg-yellow-400/50">
+                            <i class="fa-solid fa-cash-register mr-3"></i> Registrar Venta
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a onclick="showTab('lista-ventas')" class="nav-item flex items-center p-3 rounded-lg text-white font-semibold cursor-pointer transition-colors hover:bg-yellow-400/50">
+                            <i class="fa-solid fa-list mr-3"></i> Historial de Ventas
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a onclick="showTab('registro-prestamos')" class="nav-item flex items-center p-3 rounded-lg text-white font-semibold cursor-pointer transition-colors hover:bg-yellow-400/50">
+                            <i class="fa-solid fa-person-carry-box mr-3"></i> Registrar Préstamo
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a onclick="showTab('lista-prestamos')" class="nav-item flex items-center p-3 rounded-lg text-white font-semibold cursor-pointer transition-colors hover:bg-yellow-400/50">
+                            <i class="fa-solid fa-calendar-check mr-3"></i> Préstamos Activos
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a onclick="showTab('proformas')" class="nav-item flex items-center p-3 rounded-lg text-white font-semibold cursor-pointer transition-colors hover:bg-yellow-400/50">
+                            <i class="fa-solid fa-file-invoice-dollar mr-3"></i> Generar Proforma
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a onclick="showTab('reportes')" class="nav-item flex items-center p-3 rounded-lg text-white font-semibold cursor-pointer transition-colors hover:bg-yellow-400/50">
+                            <i class="fa-solid fa-file-pdf mr-3"></i> Reportes PDF
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a onclick="showTab('lista-precios')" class="nav-item flex items-center p-3 rounded-lg text-white font-semibold cursor-pointer transition-colors hover:bg-yellow-400/50">
+                            <i class="fa-solid fa-tags mr-3"></i> Lista de Precios
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a onclick="showTab('configuracion')" class="nav-item flex items-center p-3 rounded-lg text-white font-semibold cursor-pointer transition-colors hover:bg-yellow-400/50">
+                            <i class="fa-solid fa-gear mr-3"></i> Configuración
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <main class="lg:w-4/5">
+                
+                <section id="dashboard" class="tab-content">
+                    <h2 class="text-3xl font-bold text-white mb-6">Dashboard Resumen</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                        <div class="card bg-white/10 p-6 rounded-xl shadow-xl border-t-4 border-yellow-400">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-sm font-medium text-yellow-200">Total Ventas (Acumulado)</p>
+                                    <p id="dashboard-ventas" class="text-4xl font-extrabold text-white mt-1">S/ 0.00</p>
+                                </div>
+                                <i class="fa-solid fa-sack-dollar text-4xl text-yellow-400/70"></i>
+                            </div>
+                        </div>
+                        <div class="card bg-white/10 p-6 rounded-xl shadow-xl border-t-4 border-blue-400">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-sm font-medium text-blue-200">Ventas del Mes</p>
+                                    <p id="dashboard-ventas-mes" class="text-4xl font-extrabold text-white mt-1">S/ 0.00</p>
+                                </div>
+                                <i class="fa-solid fa-calendar-alt text-4xl text-blue-400/70"></i>
+                            </div>
+                        </div>
+                        <div class="card bg-white/10 p-6 rounded-xl shadow-xl border-t-4 border-red-400">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-sm font-medium text-red-200">Préstamos Pendientes</p>
+                                    <p id="dashboard-prestamos" class="text-4xl font-extrabold text-white mt-1">0</p>
+                                </div>
+                                <i class="fa-solid fa-handshake text-4xl text-red-400/70"></i>
+                            </div>
+                        </div>
+                         <div class="card bg-white/10 p-6 rounded-xl shadow-xl border-t-4 border-green-400">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-sm font-medium text-green-200">Equipos Registrados (Ventas+Prest.)</p>
+                                    <p id="dashboard-stock" class="text-4xl font-extrabold text-white mt-1">0</p>
+                                </div>
+                                <i class="fa-solid fa-boxes-stacked text-4xl text-green-400/70"></i>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <section id="registro-ventas" class="tab-content hidden">
+                    <h2 class="text-3xl font-bold text-white mb-6">Registrar Nueva Venta</h2>
+                    <div class="bg-white/10 glassmorphism p-6 rounded-xl shadow-2xl">
+                        <form id="venta-form" class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="fecha" class="block text-sm font-medium text-yellow-200">Fecha de Venta</label>
+                                    <input type="date" id="fecha" name="fecha" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-gray-800">
+                                </div>
+                                <div>
+                                    <label for="cliente" class="block text-sm font-medium text-yellow-200">Nombre del Cliente</label>
+                                    <input type="text" id="cliente" name="cliente" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-gray-800" placeholder="Ej: Juan Pérez">
+                                </div>
+                                <div>
+                                    <label for="metodoPago" class="block text-sm font-medium text-yellow-200">Método de Pago</label>
+                                    <select id="metodoPago" name="metodoPago" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-gray-800">
+                                        <option value="Efectivo">Efectivo</option>
+                                        <option value="Transferencia">BCP</option>
+                                        <option value="Tarjeta">INTERBAK</option>
+                                        <option value="Credito">YAPE/PLIN</option>
+                                        <option value="Credito">OTROS</option>
+                                    </select>
+                                </div>
+                                <div></div>
+                            </div>
+
+                            <div class="border-t border-white/20 pt-4 mt-4">
+                                <h3 class="text-lg font-semibold text-white mb-3">Detalle de Productos Vendidos</h3>
+                                
+                                <div id="items-venta-container" class="bg-white rounded-md p-3 shadow-inner">
+                                    <table class="min-w-full divide-y divide-gray-200">
+                                        <thead>
+                                            <tr>
+                                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/2">Equipo / Producto</th>
+                                                <th class="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider w-1/6">Cant.</th>
+                                                <th class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider w-1/6">P. Unit. (S/)</th>
+                                                <th class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider w-1/6">Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="items-venta-cuerpo">
+                                            </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="flex justify-between items-center mt-3">
+                                    <div class="flex space-x-2">
+                                        <button type="button" onclick="agregarItemVenta()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center text-sm">
+                                            <i class="fa-solid fa-plus mr-2"></i> Añadir Ítem
+                                        </button>
+                                        <button type="button" onclick="eliminarUltimoItemVenta()" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center text-sm">
+                                            <i class="fa-solid fa-minus mr-2"></i> Eliminar Último
+                                        </button>
+                                        <button type="button" onclick="abrirModalBusquedaVenta()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center text-sm">
+                                            <i class="fa-solid fa-search mr-2"></i> Buscar Producto
+                                        </button>
+                                    </div>
+                                    <div class="text-white text-lg font-bold">
+                                        Total de Venta: <span id="total-venta-calculado">S/ 0.00</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="notas" class="block text-sm font-medium text-yellow-200">Notas Adicionales</label>
+                                <textarea id="notas" name="notas" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-gray-800" placeholder="Detalles de la venta..."></textarea>
+                            </div>
+                            
+                            <button type="submit" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 rounded-lg transition-colors">
+                                <i class="fa-solid fa-plus-circle mr-2"></i> REGISTRAR VENTA
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <section id="lista-ventas" class="tab-content hidden">
+                    <h2 class="text-3xl font-bold text-white mb-6">Historial de Ventas</h2>
+                    <div class="bg-white/10 glassmorphism p-6 rounded-xl shadow-2xl overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200 bg-white rounded-lg">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/12">Fecha</th>
+                                    <th scope="col" class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-2/12">Cliente</th>
+                                    <th scope="col" class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-4/12">Productos (Resumen)</th>
+                                    <th scope="col" class="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider w-1/12"></th>
+                                    <th scope="col" class="px-3 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider w-1/12">Total (S/)</th>
+                                    <th scope="col" class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-3/12">Notas Adicionales</th>
+                                    <th scope="col" class="relative px-3 py-3 w-1/12">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ventas-cuerpo" class="divide-y divide-gray-200">
+                                </tbody>
+                        </table>
+                    </div>
+                </section>
+                
+                <div id="edit-venta-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+                    <div class="bg-white rounded-lg shadow-2xl p-6 w-full max-w-lg">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Editar Venta (No Disponible con Multi-Ítems)</h3>
+                        <p class="text-sm text-red-600 mb-4">La edición de ventas con múltiples productos no está disponible. Por favor, elimine la venta y regístrela nuevamente.</p>
+                        <div class="flex justify-end space-x-2">
+                            <button type="button" onclick="cerrarModalEdicion()" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition-colors">Cerrar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <section id="registro-prestamos" class="tab-content hidden">
+                    <h2 class="text-3xl font-bold text-white mb-6">Registrar Nuevo Préstamo de Equipo</h2>
+                    <div class="bg-white/10 glassmorphism p-6 rounded-xl shadow-2xl">
+                        <form id="prestamo-form" class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="fechaInicio" class="block text-sm font-medium text-yellow-200">Fecha de Inicio</label>
+                                    <input type="date" id="fechaInicio" name="fechaInicio" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-gray-800">
+                                </div>
+                                <div>
+                                    <label for="fechaDevolucion" class="block text-sm font-medium text-yellow-200">Fecha Estimada de Devolución</label>
+                                    <input type="date" id="fechaDevolucion" name="fechaDevolucion" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-gray-800">
+                                </div>
+                                <div>
+                                    <label for="responsable" class="block text-sm font-medium text-yellow-200">Persona Responsable</label>
+                                    <input type="text" id="responsable" name="responsable" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-gray-800" placeholder="Ej: Maria Rojas">
+                                </div>
+                                <div>
+                                    <label for="equipoPrestamo" class="block text-sm font-medium text-yellow-200">Equipo Prestado</label>
+                                    <input type="text" id="equipoPrestamo" name="equipoPrestamo" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-gray-800" placeholder="Ej: Proyector Epson X50">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="notasPrestamo" class="block text-sm font-medium text-yellow-200">Notas del Préstamo</label>
+                                <textarea id="notasPrestamo" name="notasPrestamo" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-gray-800" placeholder="Motivo, accesorios incluidos, etc."></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-lg transition-colors">
+                                <i class="fa-solid fa-handshake-angle mr-2"></i> REGISTRAR PRÉSTAMO
+                            </button>
+                        </form>
+                    </div>
+                </section>
+                
+                <section id="lista-prestamos" class="tab-content hidden">
+                    <h2 class="text-3xl font-bold text-white mb-6">Préstamos Pendientes y Activos</h2>
+                    <div id="prestamos-lista" class="space-y-4">
+                        </div>
+                </section>
+
+                <section id="proformas" class="tab-content hidden">
+                    <h2 class="text-3xl font-bold text-white mb-6">Generador de Proformas / Cotizaciones</h2>
+
+                    <div class="bg-white/10 glassmorphism p-6 rounded-xl shadow-2xl mb-6">
+                        <h3 class="text-xl font-bold text-white mb-4">Datos del Cliente y Opciones</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label for="proforma-cliente-nombre" class="block text-sm font-medium text-yellow-200">Nombre del Cliente</label>
+                                <input type="text" id="proforma-cliente-nombre" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-gray-800" placeholder="Nombre completo">
+                            </div>
+                            <div>
+                                <label for="proforma-cliente-ruc-dni" class="block text-sm font-medium text-yellow-200">RUC / DNI</label>
+                                <input type="text" id="proforma-cliente-ruc-dni" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-gray-800" placeholder="N° de Documento">
+                            </div>
+                            <div>
+                                <label for="proforma-validez" class="block text-sm font-medium text-yellow-200">Validez de Oferta (Días)</label>
+                                <input type="number" id="proforma-validez" value="30" min="1" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-gray-800">
+                            </div>
+                        </div>
+
+                        <div class="flex space-x-3 mt-6 border-t border-white/20 pt-4">
+                            <button onclick="agregarItemProforma()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center">
+                                <i class="fa-solid fa-plus mr-2"></i> Añadir Ítem
+                            </button>
+                            <button onclick="eliminarUltimoItemProforma()" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center">
+                                <i class="fa-solid fa-minus mr-2"></i> Eliminar Último
+                            </button>
+                            <button onclick="abrirModalBusquedaProforma()" class="bg-purple-500 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center">
+                                <i class="fa-solid fa-search mr-2"></i> Buscar Producto
+                            </button>
+                            <button onclick="generarProformaPDF()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center">
+                                <i class="fa-solid fa-file-pdf mr-2"></i> Generar PDF
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="pdf-proforma-container-preview" class="bg-white p-6 rounded-xl shadow-2xl border-4 border-dashed border-gray-300">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Previsualización de Proforma (A4)</h3>
+                        <div id="pdf-proforma-container" class="pdf-container">
+                            
+                            <div class="pdf-header text-center mb-6">
+                                <h1 class="text-xl font-extrabold text-blue-800">EsMas Inversiones S.A.C</h1>
+                                <p class="text-sm text-gray-700">RUC 20555375345</p>
+                                <p class="text-sm text-gray-700">Av. los proceres 8120 1ra de PRO-S.M.P, Lima, Peru</p>
+                                <p class="text-sm text-gray-700">ventas@esmasinversiones.com.pe</p>
+                                
+                                <div class="w-full text-center mx-auto mt-4">
+                                    <p class="text-2xl font-black text-red-700">DOCUMENTO DE COTIZACIÓN</p>
+                                </div>
+                            </div>
+                            
+                            <div class="pdf-info-cliente mb-6">
+                                <div id="pdf-proforma-container-datos-cliente">
+                                    <p><strong>FECHA:</strong> [FECHA ACTUAL]</p>
+                                    <p><strong>CLIENTE:</strong> [NOMBRE CLIENTE]</p>
+                                    <p><strong>RUC/DNI:</strong> [RUC/DNI]</p>
+                                    <p><strong>VALIDEZ DE LA OFERTA:</strong> [VALIDEZ] DÍAS</p>
+                                </div>
+                            </div>
+
+                            <h3>DETALLE DE LA COTIZACIÓN</h3>
+                            <table class="pdf-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 5%;">N°</th>
+                                        <th style="width: 50%;">Descripción</th>
+                                        <th class="text-right" style="width: 10%;">Cant.</th>
+                                        <th class="text-right" style="width: 15%;">P. Unit. (S/)</th>
+                                        <th class="text-right" style="width: 20%;">Total (S/)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pdf-proforma-cuerpo">
+                                    </tbody>
+                                <tfoot id="pdf-proforma-pie">
+                                    </tfoot>
+                            </table>
+                            <p style="margin-top: 15px; font-size: 10pt;">** Términos de Pago: A convenir. | ** Tiempo de Entrega: Inmediato (Sujeto a Stock).</p>
+                        </div>
+                        
+                        <div class="pdf-footer">
+                            EsMas Inversiones - Control de Equipos | Documento Generado Automáticamente.
+                        </div>
+                    </div>
+                </section>
+
+                <section id="reportes" class="tab-content hidden">
+                    <h2 class="text-3xl font-bold text-white mb-6">Generación de Reportes Completos</h2>
+                    
+                    <div class="bg-white/10 glassmorphism p-6 rounded-xl shadow-2xl mb-6 flex justify-between items-center">
+                        <p class="text-white text-lg font-medium">Generar un reporte completo con el historial de Ventas y Préstamos.</p>
+                        <button onclick="generarReporteCompleto()" class="bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-bold py-3 px-6 rounded-lg transition-colors flex items-center">
+                            <i class="fa-solid fa-file-export mr-2"></i> EXPORTAR REPORTE COMPLETO
+                        </button>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-2xl border-4 border-dashed border-gray-300">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Previsualización del Reporte Completo</h3>
+                        <div id="reporte-completo-container" class="pdf-container p-4">
+                            <p class="text-center text-gray-500">Cargando reporte...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="lista-precios" class="tab-content hidden">
+                    <h2 class="text-3xl font-bold text-white mb-6">Lista de Precios</h2>
+                    
+                    <div class="bg-white/10 glassmorphism p-6 rounded-xl shadow-2xl mb-6">
+                        <h3 class="text-xl font-bold text-white mb-4">Gestión de Productos</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium text-yellow-200">Categoría</label>
+                                <select id="producto-categoria" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-gray-800">
+                                    <option value="Camaras inalambricas">Cámaras inalámbricas</option>
+                                    <option value="Camaras analogicas">Cámaras analógicas</option>
+                                    <option value="Alarma contra incendio">Alarma contra incendio</option>
+                                    <option value="Alarma de intrusion">Alarma de intrusión</option>
+                                    <option value="Cercos electricos">Cercos eléctricos</option>
+                                    <option value="Intercomunicadores">Intercomunicadores</option>
+                                    <option value="Redes y Comunicacion">Redes y Comunicación</option>
+                                    <option value="Cables">Cables</option>
+                                    <option value="Almacenamiento">Almacenamiento</option>
+                                    <option value="Accesorios">Accesorios</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-yellow-200">Nombre del Producto</label>
+                                <input type="text" id="producto-nombre" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-gray-800" placeholder="Ej: Cámara WiFi 4MP">
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium text-yellow-200">Código (Opcional)</label>
+                                <input type="text" id="producto-codigo" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-gray-800" placeholder="Código interno">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-yellow-200">Precio (S/)</label>
+                                <input type="number" step="0.01" min="0" id="producto-precio" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-gray-800" placeholder="0.00">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-yellow-200">Descripción (Opcional)</label>
+                                <input type="text" id="producto-descripcion" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-gray-800" placeholder="Descripción breve">
+                            </div>
+                        </div>
+                        
+                        <div class="flex space-x-3">
+                            <button onclick="agregarProducto()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center">
+                                <i class="fa-solid fa-plus mr-2"></i> Agregar Producto
+                            </button>
+                            <button onclick="limpiarFormularioProducto()" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center">
+                                <i class="fa-solid fa-eraser mr-2"></i> Limpiar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Barra de búsqueda y filtros -->
+                    <div class="bg-white/10 glassmorphism p-4 rounded-xl shadow-2xl mb-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-yellow-200">Buscar Producto</label>
+                                <input type="text" id="buscar-producto" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-gray-800" placeholder="Nombre, código o descripción..." oninput="filtrarProductos()">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-yellow-200">Filtrar por Categoría</label>
+                                <select id="filtro-categoria" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-gray-800" onchange="filtrarProductos()">
+                                    <option value="">Todas las categorías</option>
+                                    <option value="Camaras inalambricas">Cámaras inalámbricas</option>
+                                    <option value="Camaras analogicas">Cámaras analógicas</option>
+                                    <option value="Alarma contra incendio">Alarma contra incendio</option>
+                                    <option value="Alarma de intrusion">Alarma de intrusión</option>
+                                    <option value="Cercos electricos">Cercos eléctricos</option>
+                                    <option value="Intercomunicadores">Intercomunicadores</option>
+                                    <option value="Redes y Comunicacion">Redes y Comunicación</option>
+                                    <option value="Cables">Cables</option>
+                                    <option value="Almacenamiento">Almacenamiento</option>
+                                    <option value="Accesorios">Accesorios</option>
+                                </select>
+                            </div>
+                            <div class="flex items-end">
+                                <button onclick="limpiarFiltros()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition-colors w-full flex items-center justify-center">
+                                    <i class="fa-solid fa-filter-circle-xmark mr-2"></i> Limpiar Filtros
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lista de productos -->
+                    <div id="lista-productos-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Los productos se cargarán aquí dinámicamente -->
+                    </div>
+                </section>
+                
+                <section id="configuracion" class="tab-content hidden">
+                    <h2 class="text-3xl font-bold text-white mb-6">Configuración y Mantenimiento</h2>
+
+                    <div class="bg-white/10 glassmorphism p-6 rounded-xl shadow-2xl mb-6">
+                        <h3 class="text-xl font-bold text-white mb-4 border-b border-white/20 pb-2">Limpieza Manual de Datos</h3>
+                        <p class="text-yellow-200 mb-4">Elige qué registros quieres eliminar permanentemente. **¡Esta acción es irreversible!**</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <button onclick="limpiarVentas()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-lg transition-colors flex items-center justify-center">
+                                <i class="fa-solid fa-eraser mr-2"></i> Limpiar Ventas
+                            </button>
+                            <button onclick="limpiarPrestamos()" class="bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 px-4 rounded-lg transition-colors flex items-center justify-center">
+                                <i class="fa-solid fa-eraser mr-2"></i> Limpiar Préstamos
+                            </button>
+                            <button onclick="limpiarTodo()" class="bg-gray-800 hover:bg-black text-white font-bold py-3 px-4 rounded-lg transition-colors flex items-center justify-center">
+                                <i class="fa-solid fa-skull-crossbones mr-2"></i> Limpiar TODO
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/10 glassmorphism p-6 rounded-xl shadow-2xl mb-6">
+                        <h3 class="text-xl font-bold text-white mb-4 border-b border-white/20 pb-2">Limpieza Automática de Préstamos Viejos</h3>
+                        <p class="text-yellow-200 mb-4">Se eliminan los registros de préstamos que ya fueron **Devueltos** y que tienen más de la cantidad de días límite.</p>
+                        <div class="flex items-end space-x-4">
+                            <div class="flex-grow">
+                                <label for="dias-limpieza" class="block text-sm font-medium text-yellow-200">Días límite para eliminar (Devueltos)</label>
+                                <input type="number" id="dias-limpieza" value="30" min="1" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-gray-800">
+                            </div>
+                            <button onclick="limpiarDatosViejos()" class="bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-bold py-2 px-4 rounded-lg transition-colors flex-shrink-0">
+                                <i class="fa-solid fa-broom mr-2"></i> Forzar Limpieza
+                            </button>
+                        </div>
+                        <p class="text-sm text-white/70 mt-3">Última limpieza ejecutada: <span id="fecha-ultima-limpieza" class="font-bold">Nunca</span></p>
+                    </div>
+                    
+                    <div class="bg-white/10 glassmorphism p-6 rounded-xl shadow-2xl">
+                        <h3 class="text-xl font-bold text-white mb-4 border-b border-white/20 pb-2">Descarga Automática de Reporte</h3>
+                        <p class="text-yellow-200 mb-4">El sistema generará un reporte completo automáticamente todos los días a las **18:00 (6:00 PM)**.</p>
+                        <p class="text-lg font-bold text-white">Próxima Descarga Estimada: <span id="proxima-descarga-automatica" class="text-yellow-400">Calculando...</span></p>
+                        <button onclick="verificarDescargaAutomatica()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition-colors mt-4">
+                            <i class="fa-solid fa-cloud-arrow-down mr-2"></i> Forzar Verificación Ahora
+                        </button>
+                    </div>
+
+                </section>
+                
+            </main>
+        </div>
+    </div>
+    
+    <!-- Modal de Búsqueda de Productos para Ventas -->
+    <div id="modal-buscar-producto-venta" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden">
+            <div class="p-6 border-b">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-2xl font-bold text-gray-800">Buscar Productos para Venta</h3>
+                    <button onclick="cerrarModalBusquedaVenta()" class="text-gray-500 hover:text-gray-700">
+                        <i class="fa-solid fa-times text-2xl"></i>
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div>
+                        <input type="text" id="buscar-venta-producto" class="w-full rounded-md border-gray-300 shadow-sm p-3 text-gray-800" placeholder="Buscar por nombre, código o descripción..." oninput="filtrarProductosVenta()">
+                    </div>
+                    <div>
+                        <select id="filtro-categoria-venta" class="w-full rounded-md border-gray-300 shadow-sm p-3 text-gray-800" onchange="filtrarProductosVenta()">
+                            <option value="">Todas las categorías</option>
+                            <option value="Camaras inalambricas">Cámaras inalámbricas</option>
+                            <option value="Camaras analogicas">Cámaras analógicas</option>
+                            <option value="Alarma contra incendio">Alarma contra incendio</option>
+                            <option value="Alarma de intrusion">Alarma de intrusión</option>
+                            <option value="Cercos electricos">Cercos eléctricos</option>
+                            <option value="Intercomunicadores">Intercomunicadores</option>
+                            <option value="Redes y Comunicacion">Redes y Comunicación</option>
+                            <option value="Cables">Cables</option>
+                            <option value="Almacenamiento">Almacenamiento</option>
+                            <option value="Accesorios">Accesorios</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-6 overflow-y-auto max-h-[60vh]">
+                <div id="resultados-busqueda-venta" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Los resultados de búsqueda aparecerán aquí -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Búsqueda de Productos para Proformas -->
+    <div id="modal-buscar-producto-proforma" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden">
+            <div class="p-6 border-b">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-2xl font-bold text-gray-800">Buscar Productos para Proforma</h3>
+                    <button onclick="cerrarModalBusquedaProforma()" class="text-gray-500 hover:text-gray-700">
+                        <i class="fa-solid fa-times text-2xl"></i>
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div>
+                        <input type="text" id="buscar-proforma-producto" class="w-full rounded-md border-gray-300 shadow-sm p-3 text-gray-800" placeholder="Buscar por nombre, código o descripción..." oninput="filtrarProductosProforma()">
+                    </div>
+                    <div>
+                        <select id="filtro-categoria-proforma" class="w-full rounded-md border-gray-300 shadow-sm p-3 text-gray-800" onchange="filtrarProductosProforma()">
+                            <option value="">Todas las categorías</option>
+                            <option value="Camaras inalambricas">Cámaras inalámbricas</option>
+                            <option value="Camaras analogicas">Cámaras analógicas</option>
+                            <option value="Alarma contra incendio">Alarma contra incendio</option>
+                            <option value="Alarma de intrusion">Alarma de intrusión</option>
+                            <option value="Cercos electricos">Cercos eléctricos</option>
+                            <option value="Intercomunicadores">Intercomunicadores</option>
+                            <option value="Redes y Comunicacion">Redes y Comunicación</option>
+                            <option value="Cables">Cables</option>
+                            <option value="Almacenamiento">Almacenamiento</option>
+                            <option value="Accesorios">Accesorios</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-6 overflow-y-auto max-h-[60vh]">
+                <div id="resultados-busqueda-proforma" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Los resultados de búsqueda aparecerán aquí -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="scripts.js"></script>
+</body>
+</html>
